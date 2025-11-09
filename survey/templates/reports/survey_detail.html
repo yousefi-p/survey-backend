@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>گزارش نظرسنجی - {{ survey.title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Tahoma', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .survey-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: none;
+            margin-bottom: 1.5rem;
+        }
+        .question-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .progress-custom {
+            height: 8px;
+            border-radius: 4px;
+        }
+        .option-bar {
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+        .option-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 30px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-weight: 500;
+            transition: width 0.5s ease;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+        .score-distribution {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        .score-bar {
+            flex: 1;
+            margin: 0 2px;
+            text-align: center;
+        }
+        .score-value {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px;
+            border-radius: 4px 4px 0 0;
+            font-weight: bold;
+        }
+        .score-label {
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 0 0 4px 4px;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="survey-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-2">{{ survey.title }}</h1>
+                    <p class="mb-0">{{ survey.description }}</p>
+                </div>
+                <div class="text-end">
+                    <a href="/reports/" class="btn btn-light me-2">
+                        <i class="fas fa-arrow-right me-2"></i>
+                        بازگشت به داشبورد
+                    </a>
+                    <a href="/reports/export/{{ survey.id }}/" class="btn btn-success">
+                        <i class="fas fa-download me-2"></i>
+                        دانلود داده‌ها
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Survey Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <h3 class="text-primary">{{ total_started }}</h3>
+                    <p class="mb-0">شروع کنندگان</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <h3 class="text-success">{{ total_completed }}</h3>
+                    <p class="mb-0">تکمیل کنندگان</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <h3 class="text-info">{{ completion_rate }}%</h3>
+                    <p class="mb-0">نرخ تکمیل</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <h3 class="text-warning">{{ survey.question_set.count }}</h3>
+                    <p class="mb-0">تعداد سوالات</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Timeline Chart -->
+        <div class="stat-card">
+            <h5 class="mb-3">
+                <i class="fas fa-chart-line me-2"></i>
+                روند پاسخ‌گویی (۳۰ روز گذشته)
+            </h5>
+            <div class="chart-container">
+                <canvas id="timelineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Questions Analysis -->
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-3">
+                    <i class="fas fa-question-circle me-2"></i>
+                    تحلیل سوالات
+                </h3>
+                
+                {% for stats in question_stats %}
+                <div class="question-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5>سوال {{ stats.question.question_order }}: {{ stats.question.question_text }}</h5>
+                            <small class="text-muted">نوع سوال: 
+                                {% if stats.question.question_type == 'text' %}متنی
+                                {% elif stats.question.question_type == 'score' %}امتیازی
+                                {% elif stats.question.question_type == 'single_choice' %}تک گزینه‌ای
+                                {% elif stats.question.question_type == 'multiple_choice' %}چند گزینه‌ای
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary">{{ stats.total_responses }} پاسخ</span>
+                            <span class="badge bg-success">{{ stats.response_rate|floatformat:1 }}% نرخ پاسخ</span>
+                        </div>
+                    </div>
+
+                    {% if stats.question.question_type == 'score' %}
+                        <!-- Score Question Analysis -->
+                        <div class="mb-3">
+                            <h6>میانگین امتیاز: <span class="text-primary">{{ stats.average_score }}</span></h6>
+                        </div>
+                        <div class="score-distribution">
+                            {% for score, count in stats.score_distribution.items %}
+                            <div class="score-bar">
+                                <div class="score-value" style="height: {{ count|add:10 }}px;">{{ count }}</div>
+                                <div class="score-label">{{ score }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    
+                    {% elif stats.question.question_type == 'single_choice' or stats.question.question_type == 'multiple_choice' %}
+                        <!-- Choice Question Analysis -->
+                        {% for option_stat in stats.option_stats %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>{{ option_stat.option.option_text }}</span>
+                                <span><strong>{{ option_stat.count }}</strong> ({{ option_stat.percentage }}%)</span>
+                            </div>
+                            <div class="option-bar">
+                                <div class="option-fill" style="width: {{ option_stat.percentage }}%;">
+                                    {{ option_stat.percentage }}%
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    
+                    {% elif stats.question.question_type == 'text' %}
+                        <!-- Text Question Analysis -->
+                        <div class="mb-3">
+                            <h6>نمونه پاسخ‌ها:</h6>
+                            {% for response in stats.sample_responses %}
+                            <div class="alert alert-light mb-2">
+                                <i class="fas fa-quote-right me-2"></i>
+                                {{ response }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <a href="/reports/question/{{ stats.question.id }}/" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-search me-1"></i>
+                            مشاهده تمام پاسخ‌ها
+                        </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Timeline Chart
+        const timelineData = {{ daily_responses|safe }};
+        const ctx = document.getElementById('timelineChart').getContext('2d');
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timelineData.map(item => {
+                    const date = new Date(item.date);
+                    return date.toLocaleDateString('fa-IR');
+                }),
+                datasets: [{
+                    label: 'تعداد پاسخ‌ها',
+                    data: timelineData.map(item => item.count),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 10
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

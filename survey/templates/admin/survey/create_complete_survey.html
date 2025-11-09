@@ -1,0 +1,332 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block title %}ایجاد نظرسنجی کامل{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static 'admin/css/survey_admin.css' %}" />
+<style>
+    .survey-builder {
+        max-width: 1200px;
+        margin: 0 auto;
+        direction: rtl;
+    }
+    
+    .form-section {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin: 20px 0;
+        padding: 20px;
+    }
+    
+    .section-header {
+        background: #417690;
+        color: white;
+        padding: 15px 20px;
+        margin: -20px -20px 20px -20px;
+        border-radius: 8px 8px 0 0;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    
+    .section-item {
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 6px;
+        margin: 15px 0;
+        padding: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .section-item:hover {
+        border-color: #007bff;
+        box-shadow: 0 2px 8px rgba(0,123,255,0.2);
+    }
+    
+    .question-item {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        margin: 10px 0;
+        padding: 12px;
+        border-left: 4px solid #28a745;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: Tahoma, Arial, sans-serif;
+        direction: rtl;
+        text-align: right;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin: 5px;
+        transition: background-color 0.3s;
+    }
+    
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+    
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+    
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn:hover {
+        opacity: 0.8;
+    }
+    
+    .section-number,
+    .question-number {
+        background: #007bff;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+    
+    .actions {
+        text-align: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        margin: 20px -20px -20px -20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="survey-builder">
+    <h1>ایجاد نظرسنجی کامل</h1>
+    <p class="help">در این صفحه می‌توانید یک نظرسنجی کامل با بخش‌ها و سوالات در یک فرم ایجاد کنید.</p>
+
+    <form method="post" id="survey-form">
+        {% csrf_token %}
+        
+        <!-- Survey Basic Information -->
+        <div class="form-section">
+            <div class="section-header">
+                📋 اطلاعات اصلی نظرسنجی
+            </div>
+            
+            <div class="form-group">
+                <label for="title">عنوان نظرسنجی *</label>
+                <input type="text" id="title" name="title" required placeholder="عنوان نظرسنجی را وارد کنید...">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">توضیحات</label>
+                <textarea id="description" name="description" rows="3" placeholder="توضیحات نظرسنجی..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="is_active" checked> فعال
+                </label>
+            </div>
+        </div>
+
+        <!-- Sections Container -->
+        <div class="form-section">
+            <div class="section-header">
+                📂 بخش‌های نظرسنجی
+                <button type="button" class="btn btn-success" style="float: left;" onclick="addSection()">
+                    + افزودن بخش جدید
+                </button>
+            </div>
+            
+            <div id="sections-container">
+                <!-- Sections will be added here dynamically -->
+            </div>
+            
+            <div style="text-align: center; margin: 20px;">
+                <button type="button" class="btn btn-primary" onclick="addSection()">
+                    📂 افزودن اولین بخش
+                </button>
+            </div>
+        </div>
+
+        <!-- Submit Actions -->
+        <div class="actions">
+            <button type="submit" class="btn btn-success">
+                ✅ ایجاد نظرسنجی کامل
+            </button>
+            <a href="{% url 'admin:survey_survey_changelist' %}" class="btn btn-secondary">
+                ❌ انصراف
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+let sectionCount = 0;
+
+function addSection() {
+    const container = document.getElementById('sections-container');
+    const sectionIndex = sectionCount++;
+    
+    const sectionHtml = `
+        <div class="section-item" id="section-${sectionIndex}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3><span class="section-number">بخش ${sectionIndex + 1}</span> اطلاعات بخش</h3>
+                <button type="button" class="btn btn-danger" onclick="removeSection(${sectionIndex})">
+                    🗑️ حذف بخش
+                </button>
+            </div>
+            
+            <div class="form-group">
+                <label>عنوان بخش *</label>
+                <input type="text" name="section_${sectionIndex}_title" required placeholder="عنوان بخش را وارد کنید...">
+            </div>
+            
+            <div class="form-group">
+                <label>توضیحات بخش</label>
+                <textarea name="section_${sectionIndex}_description" rows="2" placeholder="توضیحات بخش..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="section_${sectionIndex}_is_active" checked> فعال
+                </label>
+            </div>
+            
+            <h4 style="margin: 20px 0 10px 0; border-top: 1px solid #ddd; padding-top: 15px;">
+                ❓ سوالات این بخش
+                <button type="button" class="btn btn-primary" style="float: left;" onclick="addQuestion(${sectionIndex})">
+                    + افزودن سوال
+                </button>
+            </h4>
+            
+            <div id="questions-container-${sectionIndex}">
+                <!-- Questions will be added here -->
+            </div>
+            
+            <div style="text-align: center; margin: 15px;">
+                <button type="button" class="btn btn-primary" onclick="addQuestion(${sectionIndex})">
+                    ❓ افزودن اولین سوال
+                </button>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML += sectionHtml;
+    updateSectionNumbers();
+}
+
+function removeSection(sectionIndex) {
+    if (confirm('آیا مطمئن هستید که می‌خواهید این بخش را حذف کنید؟')) {
+        document.getElementById(`section-${sectionIndex}`).remove();
+        updateSectionNumbers();
+    }
+}
+
+function addQuestion(sectionIndex) {
+    const container = document.getElementById(`questions-container-${sectionIndex}`);
+    const questionIndex = container.children.length;
+    
+    const questionHtml = `
+        <div class="question-item" id="question-${sectionIndex}-${questionIndex}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h5><span class="question-number">سوال ${questionIndex + 1}</span></h5>
+                <button type="button" class="btn btn-danger" onclick="removeQuestion(${sectionIndex}, ${questionIndex})">
+                    🗑️ حذف
+                </button>
+            </div>
+            
+            <div class="form-group">
+                <label>نوع سوال</label>
+                <select name="question_${sectionIndex}_${questionIndex}_type">
+                    <option value="text">متنی</option>
+                    <option value="single_choice">تک گزینه‌ای</option>
+                    <option value="multiple_choice">چند گزینه‌ای</option>
+                    <option value="score">امتیازی</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>متن سوال *</label>
+                <textarea name="question_${sectionIndex}_${questionIndex}_text" rows="2" required placeholder="متن سوال را وارد کنید..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="question_${sectionIndex}_${questionIndex}_is_active" checked> فعال
+                </label>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML += questionHtml;
+    updateQuestionNumbers();
+}
+
+function removeQuestion(sectionIndex, questionIndex) {
+    if (confirm('آیا مطمئن هستید که می‌خواهید این سوال را حذف کنید؟')) {
+        document.getElementById(`question-${sectionIndex}-${questionIndex}`).remove();
+        updateQuestionNumbers();
+    }
+}
+
+function updateSectionNumbers() {
+    document.querySelectorAll('.section-item').forEach((section, index) => {
+        const numberSpan = section.querySelector('.section-number');
+        if (numberSpan) {
+            numberSpan.textContent = `بخش ${index + 1}`;
+        }
+    });
+}
+
+function updateQuestionNumbers() {
+    document.querySelectorAll('.section-item').forEach(section => {
+        section.querySelectorAll('.question-item').forEach((question, index) => {
+            const numberSpan = question.querySelector('.question-number');
+            if (numberSpan) {
+                numberSpan.textContent = `سوال ${index + 1}`;
+            }
+        });
+    });
+}
+
+// Initialize with one section
+document.addEventListener('DOMContentLoaded', function() {
+    // Don't add initial section automatically - let user choose
+});
+</script>
+{% endblock %}

@@ -1,0 +1,171 @@
+/* Custom CSS for Survey Admin Interface */
+
+/* RTL Support for Persian text */
+.rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Survey form styling */
+.survey-form {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 10px 0;
+}
+
+/* Section styling */
+.inline-group {
+    background: #ffffff;
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+    margin: 15px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.inline-group h2 {
+    background: #417690;
+    color: white;
+    padding: 12px 15px;
+    margin: 0;
+    border-radius: 6px 6px 0 0;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+/* Question inline styling */
+.inline-related {
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    margin: 10px;
+    padding: 15px;
+}
+
+/* Form field improvements */
+.form-row {
+    margin-bottom: 15px;
+}
+
+.form-row label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+    display: block;
+}
+
+/* Textarea improvements */
+textarea {
+    font-family: 'Tahoma', 'Arial', sans-serif;
+    line-height: 1.4;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+/* Button styling */
+.add-row a {
+    background: #417690;
+    color: white;
+    padding: 8px 15px;
+    text-decoration: none;
+    border-radius: 4px;
+    display: inline-block;
+    margin: 10px 0;
+}
+
+.add-row a:hover {
+    background: #205067;
+}
+
+/* Delete button styling */
+.delete {
+    background: #dc3545 !important;
+    color: white !important;
+    padding: 4px 8px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+/* Collapse/Expand styling */
+.collapse h3 {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.collapse h3:hover {
+    background: #e0e0e0;
+}
+
+/* Stats section styling */
+.survey-stats {
+    background: #e8f4fd;
+    border: 1px solid #b3d9ff;
+    border-radius: 6px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.survey-stats .form-row {
+    display: inline-block;
+    margin-right: 20px;
+    margin-bottom: 5px;
+}
+
+.survey-stats label {
+    font-weight: normal;
+    color: #0066cc;
+}
+
+/* Question type styling */
+select[name$="question_type"] {
+    background: #f8f9fa;
+    border: 2px solid #6c757d;
+    border-radius: 4px;
+    padding: 6px;
+    font-weight: bold;
+}
+
+/* Active/Inactive status styling */
+input[name$="is_active"][type="checkbox"]:checked + label::after {
+    content: " ✓ فعال";
+    color: #28a745;
+    font-weight: bold;
+}
+
+input[name$="is_active"][type="checkbox"]:not(:checked) + label::after {
+    content: " ✗ غیرفعال";
+    color: #dc3545;
+    font-weight: bold;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .inline-group {
+        margin: 10px 5px;
+    }
+    
+    .inline-related {
+        margin: 5px;
+        padding: 10px;
+    }
+}
+
+/* Persian number support */
+.persian-numbers {
+    font-family: 'Tahoma', 'Arial', sans-serif;
+    direction: rtl;
+}
+
+/* Loading indicator */
+.loading {
+    background: url('data:image/gif;base64,R0lGODlhEAAQAPIAAP///wAAAMLCwkJCQgAAAGJiYoKCgpKSkiH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAADMwi63P4wyklrE2MIOggZnAdOmGYJRbExwroUmcG2LmDEwnHQLVsYOd2mBzkYDAdKa+dIAAAh+QQJCgAAACwAAAAAEAAQAAADNAi63P5OjCEgG4QMu7DmikRxQlFUYDEZIGBMRVsaqHwctXXf7WEYB4Ag1xjihkMZsiUkKhIAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnlBAdtHHriNPEZGUcCJ5gFwlJAGYHiDuLGQy+ztLJAo5PLYBrC1IZeUYsEwAAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnlBAdtHHriNPEZGUcCJ5gFwlJAGYHiDuLGQy+ztLJAo5PLYBrC1IZeUYsEwAAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAOw==') no-repeat center center;
+    background-size: 16px 16px;
+    padding-left: 20px;
+}

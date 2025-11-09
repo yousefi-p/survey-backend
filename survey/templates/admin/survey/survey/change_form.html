@@ -1,0 +1,161 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls static %}
+
+{% block title %}
+    {% if original %}تویرایش نظرسنجی: {{ original.title }}{% else %}ایجاد نظرسنجی جدید{% endif %}
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'admin/css/survey_admin.css' %}" />
+    <style>
+        .survey-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin: -10px -20px 20px -20px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .survey-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 300;
+        }
+        
+        .survey-header .description {
+            margin-top: 10px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .survey-navigation {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 20px -20px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-button {
+            background: #007bff;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+        
+        .nav-button:hover {
+            background: #0056b3;
+            color: white;
+        }
+        
+        .nav-button.success {
+            background: #28a745;
+        }
+        
+        .nav-button.success:hover {
+            background: #1e7e34;
+        }
+        
+        .survey-tips {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .survey-tips h4 {
+            margin: 0 0 10px 0;
+            color: #856404;
+        }
+        
+        .survey-tips ul {
+            margin: 0;
+            padding-right: 20px;
+        }
+        
+        .survey-tips li {
+            margin-bottom: 5px;
+            color: #856404;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="survey-header">
+        <h1>
+            {% if original %}
+                {{ original.title }}
+            {% else %}
+                نظرسنجی جدید
+            {% endif %}
+        </h1>
+        {% if original.description %}
+            <div class="description">{{ original.description|truncatewords:20 }}</div>
+        {% endif %}
+    </div>
+
+    {% if original %}
+        <div class="survey-navigation">
+            <h4>عملیات سریع</h4>
+            <div class="nav-buttons">
+                <a href="{% url 'admin:survey_questionsection_changelist' %}?survey__id__exact={{ original.id }}" class="nav-button">
+                    📂 مدیریت بخش‌ها ({{ original.questionsection_set.count|default:0 }})
+                </a>
+                <a href="{% url 'admin:survey_question_changelist' %}?survey__id__exact={{ original.id }}" class="nav-button">
+                    ❓ مدیریت سوالات ({{ original.question_set.count|default:0 }})
+                </a>
+                {% comment %} <a href="{% url 'admin:survey_responses_changelist' %}?survey__id__exact={{ original.id }}" class="nav-button success">
+                    📊 مشاهده پاسخ‌ها ({{ original.answeredsurvey_set.count|default:0 }})
+                </a> {% endcomment %}
+                {% if original.is_active %}
+                    <a href="#" class="nav-button" onclick="navigator.clipboard.writeText(window.location.origin + '/survey/{{ original.id }}/'); alert('لینک نظرسنجی کپی شد!');">
+                        🔗 کپی لینک نظرسنجی
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="survey-tips">
+        <h4>💡 راهنمای سریع:</h4>
+        <ul>
+            <li>برای افزودن بخش جدید، از دکمه "+ افزودن بخش" استفاده کنید</li>
+            <li>هر بخش می‌تواند چندین سوال داشته باشد</li>
+            <li>انواع سوالات: متنی، تک گزینه‌ای، چند گزینه‌ای، امتیازی</li>
+            <li>با استفاده از Ctrl+S می‌توانید سریع ذخیره کنید</li>
+            <li>برای غیرفعال کردن موقت، گزینه "فعال" را برداشته و ذخیره کنید</li>
+        </ul>
+    </div>
+
+    {{ block.super }}
+{% endblock %}
+
+{% block submit_buttons_bottom %}
+    {{ block.super }}
+    <div style="margin-top: 15px; padding: 10px; background: #e9ecef; border-radius: 4px; text-align: center;">
+        <small style="color: #6c757d;">
+            آخرین بروزرسانی: 
+            {% if original.updated_at %}
+                {{ original.updated_at|date:"Y/m/d H:i" }}
+            {% else %}
+                تاکنون ذخیره نشده
+            {% endif %}
+        </small>
+    </div>
+{% endblock %}
+
+{% block admin_change_form_document_ready %}
+    {{ block.super }}
+    <script src="{% static 'admin/js/survey_admin.js' %}"></script>
+{% endblock %}
